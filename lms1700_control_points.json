@@ -170,18 +170,6 @@
   ]
  },
  {
-  "name": "9-12 Liden S ~ 151-154",
-  "kind": "farm",
-  "px": [
-   5019,
-   5486
-  ],
-  "w": [
-   790554,
-   7256716
-  ]
- },
- {
   "name": "14-17 Bäck/Håll ~ 97:1",
   "kind": "farm",
   "px": [
@@ -276,5 +264,19 @@
    791171,
    7259579
   ]
+ },
+ {
+  "name": "9 Skaten ~ 151:1",
+  "kind": "farm",
+  "px": [
+   5245,
+   5222
+  ],
+  "w": [
+   790788,
+   7256737
+  ],
+  "note": "farm 9's farmstead (the building and house plots between its two 9s) = register farm site 151:1, L1993:3253, beside Nyskatan; confirmed by the user (Nyskatan beside it), so it is held close",
+  "smoothing": 0.3
  }
 ]

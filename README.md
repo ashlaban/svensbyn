@@ -19,7 +19,7 @@ The page is static: `index.html` loads `dem.json`, `sites.json`, `roads.json`, `
 - **Svensbyn 1700, *Geometrisk afmätning*:** Lantmäteristyrelsens arkiv, LMS Å27-132:1, via arkivkopia.se and the Internet Archive.
   Warped to correct the survey's local distortion: a smoothed thin-plate spline through 21 control points
   (`lms1700_control_points.json`: islands, lakes, and farmsteads matched to the heritage register; `warp_1700.py`).
-  Leave-one-out error is 55 m median and 76 m RMS, against 74 m and 93 m for a plain rotation and scale. It is least certain in
+  Leave-one-out error is 54 m median and 76 m RMS, against 74 m and 93 m for a plain rotation and scale. It is least certain in
   the north-east outfields, which have no control points.
 - **Ekonomiska kartan 1947, sheet 24 L Luleå 1a Svensbyn:** Lantmäteriet, Historiska kartor, J133-24L1a47. Placed from its
   RT 90 sheet corners.

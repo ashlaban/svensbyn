@@ -10,7 +10,8 @@ img_path, gcp_path, dem_path, lam, out_webp, farms_in, farms_out, out_pic = sys.
 lam = float(lam)
 P = [p for p in json.load(open(gcp_path)) if "excluded" not in p]
 X = np.array([p["px"] for p in P], float) / 1000; Y = np.array([p["w"] for p in P], float); Y0 = Y.mean(0)
-fwd = RBFInterpolator(X, Y - Y0, kernel="thin_plate_spline", degree=1, smoothing=lam)
+sm = np.array([p.get("smoothing", lam) for p in P], float)      # per-point: confirmed points are held closer
+fwd = RBFInterpolator(X, Y - Y0, kernel="thin_plate_spline", degree=1, smoothing=sm)
 src = Image.open(img_path).convert("RGB"); W0, H0 = src.size
 # forward map on a dense pixel grid, then invert by triangulation
 gx, gy = np.meshgrid(np.arange(0, W0 + 1, 40), np.arange(0, H0 + 1, 40))
@@ -43,7 +44,7 @@ for f, (E, N) in zip(farms, EN_f):
 fj["note"] = f"Farmsteads of the 1700 map in SWEREF 99 TM via a smoothed thin-plate spline (λ={lam}) on {len(P)} control points"
 json.dump(fj, open(farms_out, "w"), ensure_ascii=False, indent=1)
 moved = [np.hypot(f["e"] - f["e_sim"], f["n"] - f["n_sim"]) for f in farms if f.get("e_sim") is not None]
-print(f"farmsteads moved by the local correction: median {np.median(moved):.0f} m, max {np.max(moved):.0f} m")
+if moved: print(f"farmsteads moved by the local correction: median {np.median(moved):.0f} m, max {np.max(moved):.0f} m")
 # local correction field: spline minus the best similarity fit, on the sheet
 A = []; B = []
 for (x, y), (E, N) in zip(X, Y - Y0):

@@ -3,217 +3,217 @@
 "farms": [
 {
 "nr": 1,
-"e": 791834,
-"n": 7258934,
+"e": 791833,
+"n": 7258937,
 "place": "Risnäset (Rijsnääs udden), by Steenbacka",
 "name": "Risnäs",
 "note": "Name fits the place: the 1700 map's Rijsnääs udden; Risnäset in 1947"
 },
 {
 "nr": 2,
-"e": 791694,
-"n": 7258759,
+"e": 791692,
+"n": 7258763,
 "place": "Risnäset",
 "name": "Lande",
 "note": "Name fits the place: Landet on the 1947 map"
 },
 {
 "nr": 2,
-"e": 791328,
-"n": 7258814,
+"e": 791327,
+"n": 7258817,
 "place": "Risnäset, west shore (second house)",
 "name": "Lande",
 "note": "Name fits the place: Landet on the 1947 map"
 },
 {
 "nr": 3,
-"e": 791240,
-"n": 7257291,
+"e": 791221,
+"n": 7257324,
 "place": "north of the stream, opposite Liden",
 "name": "Östan"
 },
 {
 "nr": 4,
-"e": 791239,
-"n": 7257022,
+"e": 791215,
+"n": 7257064,
 "place": "Liden, by the stream at Lidträsket",
 "name": "Kammaren"
 },
 {
 "nr": 5,
-"e": 791255,
-"n": 7256984,
+"e": 791231,
+"n": 7257028,
 "place": "Liden, by the stream at Lidträsket",
 "name": "Liden",
 "note": "Name fits the place: Liden on the 1947 map"
 },
 {
 "nr": 6,
-"e": 791198,
-"n": 7256989,
+"e": 791173,
+"n": 7257034,
 "place": "Liden",
 "name": "Sten",
 "note": "Name fits the place: the 1700 map writes “Sten-backa” beside it"
 },
 {
 "nr": 7,
-"e": 791125,
-"n": 7257080,
+"e": 791101,
+"n": 7257122,
 "place": "Liden (Stenbacka)",
 "name": "Rön"
 },
 {
 "nr": 8,
-"e": 790901,
-"n": 7256842,
+"e": 790869,
+"n": 7256898,
 "place": "Liden",
 "name": "Träsket",
 "note": "Name fits the place: beside the lake (Träsket)"
 },
 {
 "nr": 9,
-"e": 790853,
-"n": 7256653,
+"e": 790818,
+"n": 7256715,
 "place": "Liden (backa): the house plots (tinted pink) around the second “9.” on the map; the other “9”, by a lone building at the road, is offset from the farm",
 "name": "Skaten"
 },
 {
 "nr": 10,
-"e": 790603,
-"n": 7256520,
+"e": 790568,
+"n": 7256577,
 "place": "south of Liden",
 "name": "Berget"
 },
 {
 "nr": 11,
-"e": 790433,
-"n": 7256680,
+"e": 790403,
+"n": 7256728,
 "place": "east side of the core",
 "name": "Kullen"
 },
 {
 "nr": 12,
-"e": 790351,
-"n": 7256710,
+"e": 790323,
+"n": 7256754,
 "place": "east side of the core",
 "name": "Fält"
 },
 {
 "nr": 13,
-"e": 789890,
-"n": 7256799,
+"e": 789873,
+"n": 7256824,
 "place": "south of Beckgiäla",
 "name": "Rådsla (Rohla)"
 },
 {
 "nr": 14,
-"e": 789944,
-"n": 7257005,
+"e": 789929,
+"n": 7257028,
 "place": "Beckgiäla (Bäckgärdan)",
 "name": "Bäck, Bränna",
 "note": "Name fits the place: the 1700 map's Beckgiäla; Brännan in 1947"
 },
 {
 "nr": 15,
-"e": 789985,
-"n": 7257149,
+"e": 789971,
+"n": 7257170,
 "place": "Hallgiäla",
 "name": "Myra"
 },
 {
 "nr": 16,
-"e": 790009,
-"n": 7257118,
+"e": 789994,
+"n": 7257140,
 "place": "Hallgiäla",
 "name": "Krus"
 },
 {
 "nr": 17,
-"e": 790049,
-"n": 7257161,
+"e": 790034,
+"n": 7257183,
 "place": "Hallgiäla",
 "name": "Håll",
 "note": "Name fits the place: the 1700 map's Hallgiäla"
 },
 {
 "nr": 18,
-"e": 789697,
-"n": 7257219,
+"e": 789687,
+"n": 7257232,
 "place": "Stenbacka (core)",
 "name": "S Heden"
 },
 {
 "nr": 19,
-"e": 789841,
-"n": 7257454,
+"e": 789833,
+"n": 7257466,
 "place": "core, by the cottage",
 "name": "Heden",
 "note": "Name fits the place: Heden on the 1947 map"
 },
 {
 "nr": 20,
-"e": 789595,
-"n": 7257481,
+"e": 789589,
+"n": 7257488,
 "place": "Stenbacka west, by Öavan",
 "name": "Hägg"
 },
 {
 "nr": 21,
-"e": 789698,
-"n": 7257515,
+"e": 789692,
+"n": 7257523,
 "place": "Stenbacka west, by Öavan",
 "name": "Afvan",
 "note": "Name fits the place: beside Öij afvan (Öavan)"
 },
 {
 "nr": 22,
-"e": 789895,
-"n": 7257463,
+"e": 789886,
+"n": 7257476,
 "place": "core",
 "name": "Fuut"
 },
 {
 "nr": 23,
-"e": 789865,
-"n": 7257506,
+"e": 789857,
+"n": 7257517,
 "place": "core",
 "name": "Böckman"
 },
 {
 "nr": 24,
-"e": 790194,
-"n": 7257804,
+"e": 790187,
+"n": 7257814,
 "place": "by Åkren",
 "name": "Gärde"
 },
 {
 "nr": 25,
-"e": 790253,
-"n": 7257800,
+"e": 790246,
+"n": 7257811,
 "place": "by Åkren",
 "name": "Backen",
 "note": "Name fits the place: Backen on the 1947 map"
 },
 {
 "nr": 26,
-"e": 789798,
-"n": 7257974,
+"e": 789796,
+"n": 7257978,
 "place": "Kalfstranden, above Öåkren",
 "name": "Smedsgården",
 "note": "Name fits the place: Ön on the 1947 map"
 },
 {
 "nr": 27,
-"e": 789835,
-"n": 7258004,
+"e": 789833,
+"n": 7258007,
 "place": "Kalfstranden",
 "name": "Ön",
 "note": "Name fits the place: Ön on the 1947 map"
 },
 {
 "nr": 28,
-"e": 789796,
-"n": 7258027,
+"e": 789794,
+"n": 7258029,
 "place": "Kalfstranden",
 "name": "Jacobs",
 "note": "Name fits the place: Ön on the 1947 map"
@@ -221,13 +221,13 @@
 {
 "nr": 30,
 "e": 789919,
-"n": 7258545,
+"n": 7258544,
 "place": "by the inlet (with 31)",
 "name": "Brus"
 },
 {
 "nr": 31,
-"e": 789994,
+"e": 789993,
 "n": 7258494,
 "place": "by the inlet",
 "name": "Kullen",
@@ -235,7 +235,7 @@
 },
 {
 "nr": 32,
-"e": 790138,
+"e": 790137,
 "n": 7258496,
 "place": "by the inlet",
 "name": "Viken",
@@ -243,94 +243,94 @@
 },
 {
 "nr": 33,
-"e": 789681,
-"n": 7258897,
+"e": 789683,
+"n": 7258894,
 "place": "west of the inlet",
 "name": "Nygården"
 },
 {
 "nr": 34,
-"e": 789750,
-"n": 7258959,
+"e": 789751,
+"n": 7258956,
 "place": "west of the inlet",
 "name": "Felack, Jurekullen",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 35,
-"e": 790051,
-"n": 7259524,
+"e": 790052,
+"n": 7259521,
 "place": "peninsula, west shore",
 "name": "Högen",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 36,
-"e": 790124,
-"n": 7259552,
+"e": 790126,
+"n": 7259549,
 "place": "peninsula, west shore",
 "name": "Gran",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 37,
-"e": 790172,
-"n": 7259539,
+"e": 790174,
+"n": 7259536,
 "place": "peninsula, west shore",
 "name": "Dal (Dahl)",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 38,
-"e": 790437,
-"n": 7259435,
+"e": 790438,
+"n": 7259432,
 "place": "peninsula",
 "name": "Flink",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 39,
-"e": 790544,
-"n": 7259495,
+"e": 790545,
+"n": 7259492,
 "place": "peninsula",
 "name": "Snickar",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 40,
-"e": 790843,
-"n": 7259760,
+"e": 790845,
+"n": 7259758,
 "place": "peninsula, west (by a cottage)",
 "name": "Ede",
 "note": "Name fits the place: Edet. From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 41,
-"e": 791140,
-"n": 7259594,
+"e": 791141,
+"n": 7259592,
 "place": "peninsula, north",
 "name": "Nye Byte",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 42,
-"e": 791292,
-"n": 7259613,
+"e": 791293,
+"n": 7259611,
 "place": "peninsula, north (towards Skathan)",
 "name": "Knåka (Kråka)",
 "note": "Name fits the place: the Edet point. From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 43,
-"e": 790384,
-"n": 7259507,
+"e": 790385,
+"n": 7259504,
 "place": "peninsula",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 },
 {
 "nr": 46,
-"e": 790752,
-"n": 7259731,
+"e": 790753,
+"n": 7259728,
 "place": "peninsula, west (beside 40)",
 "note": "From 34 on, the numbering changed after 1700 (splits and renumbering); the name is uncertain. Blog numbering: 35 Tolvmans/Gran, 36 Dahl, 37 Flink, 38 Snickar, 41 Kråka, 42 Ede/Kock, 44 Klumba"
 }
