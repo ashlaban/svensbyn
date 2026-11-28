@@ -1,0 +1,683 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Svensbyliden: the shoreline through time</title>
+<style>
+  :root { --ink:#1d2a33; --muted:#5b6b75; --bg:#f6f3ec; --card:#fffdf8; --line:#d9d2c3; --accent:#2f6f9f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:var(--bg); }
+  header, main, footer { max-width:980px; margin:0 auto; padding:0 14px; }
+  h1 { font-size:1.35rem; margin:14px 0 2px; }
+  .sub { color:var(--muted); margin:0 0 10px; font-size:.92rem; }
+  .controls { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; display:grid; gap:8px; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; }
+  .year { font-size:2rem; font-weight:700; font-variant-numeric:tabular-nums; min-width:4.2ch; }
+  .level { font-variant-numeric:tabular-nums; }
+  .level b { font-size:1.15rem; }
+  input[type=range] { flex:1 1 260px; accent-color:var(--accent); height:28px; }
+  .presets button { font:inherit; font-size:.85rem; padding:3px 9px; border:1px solid var(--line); border-radius:14px; background:#fff; cursor:pointer; }
+  .presets button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
+  label.small { font-size:.88rem; color:var(--muted); display:inline-flex; align-items:center; gap:5px; }
+  input[type=number] { width:4.8em; font:inherit; padding:2px 4px; }
+  .mapwrap { position:relative; margin:10px auto 0; width:min(100%, 82vh); border:1px solid var(--line); border-radius:6px; overflow:hidden;
+    background:#ddd; touch-action:none; user-select:none; -webkit-user-select:none; }
+  .stage { position:relative; transform-origin:0 0; }
+  #map { display:block; width:100%; height:auto; cursor:crosshair; }
+  .oldmap { position:absolute; pointer-events:none; max-width:none; }
+  #overlay { position:absolute; left:0; top:0; pointer-events:none; }
+  .zoom { position:absolute; left:8px; top:8px; display:flex; flex-direction:column; gap:4px; }
+  .zoom button { width:30px; height:30px; font:600 18px/1 system-ui, sans-serif; border:1px solid var(--line); border-radius:6px; background:rgba(255,255,255,.92); cursor:pointer; padding:0; }
+  .scale { position:absolute; left:10px; bottom:10px; font-size:.75rem; color:#111; text-shadow:0 0 3px #fff, 0 0 3px #fff; }
+  .scale i { display:block; height:5px; border:2px solid #111; border-top:none; background:rgba(255,255,255,.6); margin-top:2px; }
+  .north { position:absolute; right:10px; top:8px; font-weight:700; font-size:.85rem; text-align:center; text-shadow:0 0 3px #fff, 0 0 3px #fff; }
+  .marker { position:absolute; transform:translate(-50%,-50%) scale(var(--inv,1)); padding:6px; margin:0; border:0; background:none; cursor:pointer; line-height:0; }
+  .marker i { display:block; width:11px; height:11px; border:2px solid #fff; box-shadow:0 0 0 1px rgba(0,0,0,.55); background:var(--c); }
+  .marker.farm i { border-radius:2px; }
+  .marker.work i { border-radius:50%; }
+  .marker.stone i { border-radius:50%; width:8px; height:8px; }
+  .marker.own i { transform:rotate(45deg); }
+  .marker.f1700 i { width:auto; height:auto; min-width:17px; padding:0 3px; border-radius:8px; border-width:1.5px; font:700 10px/13px system-ui, sans-serif;
+    color:#fff; text-align:center; font-style:normal; }
+  .marker.f1700.wet i { color:var(--c); }
+  .stage:not(.zoomed) .marker.f1700 span { display:none; }
+  .marker.wet i { background:transparent; border-color:var(--c); box-shadow:0 0 0 1px #fff; }
+  .marker.sel i { outline:3px solid #ffd400; outline-offset:1px; }
+  .marker span { position:absolute; left:50%; top:100%; transform:translateX(-50%); font-size:.72rem; font-weight:600; line-height:1.2; white-space:nowrap;
+    text-shadow:0 0 3px #fff, 0 0 3px #fff, 0 0 3px #fff; pointer-events:none; }
+  .info { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:8px 0 0; font-size:.9rem; }
+  .info h3 { margin:0 0 4px; font-size:1rem; }
+  .info p { margin:4px 0; }
+  .info .meta { color:var(--muted); font-size:.84rem; }
+  .info .desc { font-size:.85rem; }
+  .info[hidden] { display:none; }
+  .readout { min-height:2.6em; margin:6px 0 0; font-size:.88rem; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.82rem; color:var(--muted); margin-top:4px; }
+  .legend span::before { content:""; display:inline-block; width:12px; height:12px; border-radius:2px; vertical-align:-2px; margin-right:5px; background:var(--c); border:1px solid rgba(0,0,0,.15); }
+  details { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; margin:12px 0; }
+  summary { cursor:pointer; font-weight:600; }
+  details li { margin:4px 0; }
+  footer { font-size:.8rem; color:var(--muted); padding-bottom:20px; }
+  .err { color:#b3261e; font-weight:600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Svensbyliden: the shoreline through time</h1>
+  <p class="sub">Svensbyn, Piteå. The land is still rising after the Ice Age. Move the slider to see how far the sea reached in a given year.</p>
+  <div class="controls">
+    <div class="row">
+      <span class="year" id="yearOut">1643</span>
+      <input type="range" id="year" min="1000" max="2026" step="1" value="1643" aria-label="Year">
+    </div>
+    <div class="row">
+      <span class="level" id="levelOut"></span>
+    </div>
+    <div class="row presets" id="presets"></div>
+    <div class="row">
+      <label class="small">Land uplift <input type="number" id="rate" min="0" max="20" step="0.1" value="8.0"> mm/year</label>
+      <label class="small"><input type="checkbox" id="showToday" checked> today's shoreline</label>
+    </div>
+    <div class="row">
+      <label class="small"><input type="checkbox" class="layer" value="farm" checked> farm sites</label>
+      <label class="small"><input type="checkbox" class="layer" value="work" checked> summer farms, mills, harbours</label>
+      <label class="small"><input type="checkbox" class="layer" value="stone"> Stone Age dwellings</label>
+      <label class="small"><input type="checkbox" class="layer" value="f1700" checked> farmsteads 1700 (farm numbers)</label>
+      <label class="small"><input type="checkbox" class="layer" value="own" checked> my places</label>
+    </div>
+    <div class="row">
+      <label class="small"><input type="checkbox" id="showHex" checked> hex grid, <input type="number" id="hexSize" min="20" max="2000" step="10" value="150"> m across</label>
+      <label class="small"><input type="checkbox" id="showRoads" checked> modern roads</label>
+    </div>
+    <div class="row">
+      <label class="small">Old map <select id="oldMap"><option value="">none</option></select></label>
+      <label class="small">opacity <input type="range" id="oldOpacity" min="0" max="1" step="0.05" value="0.75" style="flex:0 1 150px"></label>
+      <span class="small" style="font-size:.82rem;color:var(--muted)">Zoom: wheel, pinch or the + − buttons; drag to pan.</span>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="mapwrap" id="mapwrap">
+    <div class="stage" id="stage">
+      <canvas id="map" width="10" height="10" aria-label="Shaded relief map with the sea level of the chosen year"></canvas>
+      <img id="oldmap" class="oldmap" alt="" hidden>
+    </div>
+    <canvas id="overlay" width="10" height="10" aria-hidden="true"></canvas>
+    <div class="zoom"><button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomOut" aria-label="Zoom out">−</button><button type="button" id="zoomReset" aria-label="Show the whole map" style="font-size:13px">⤢</button></div>
+    <div class="north">▲<br>N</div>
+    <div class="scale" id="scale"></div>
+  </div>
+  <div class="legend">
+    <span style="--c:#3a78a8">sea today</span>
+    <span style="--c:#7fb9da">sea in the chosen year (darker = deeper)</span>
+    <span style="--c:#d7261e">today's shoreline</span>
+    <span style="--c:#a9c48a">land</span>
+    <span style="--c:#8c2d19">farm site (RAÄ)</span>
+    <span style="--c:#6b4fa0">summer farm, mill, harbour</span>
+    <span style="--c:#555">Stone Age dwelling</span>
+    <span style="--c:#2b6a3a">farmstead on the 1700 map (number)</span>
+    <span style="--c:#e8a33a">my places</span>
+    <span style="--c:#f2b84b">main road</span>
+    <span style="--c:#fff">road</span>
+    <span style="--c:#8a6a3a">track</span>
+    <span style="--c:transparent">hollow = under water in the chosen year</span>
+  </div>
+  <p class="readout" id="readout">Tap or hover over the map for height and coordinates; tap a marker for the site.</p>
+  <div class="info" id="info" hidden></div>
+  <details>
+    <summary>How this is computed, and caveats</summary>
+    <ul>
+      <li><b>Model:</b> sea level in year <i>Y</i> = today's sea surface + rate × (2026 − <i>Y</i>). The default rate, 8.0 mm/year, is
+        Lantmäteriet's land uplift model NKG2005LU around Piteå (quoted in SMHI remissvar nr 40/2015), which gives about +4.2 m in 1500,
+        +3.1 m in 1643 and +1.8 m in 1800. You can change the rate.</li>
+      <li><b>Today's sea</b> is the water surface in the height model connected to the edge of the map (it lies at about
+        <span id="surfOut">+0.2</span> m in RH 2000). The model floods outward from that sea, cell by cell, to land below the chosen level.
+        Inland lakes are not raised: they keep today's level, and any low ground cut off from the sea stays dry.</li>
+      <li><b>Uplift was slightly faster in the past</b>, so a constant rate places old shorelines a little too low; the error grows the
+        further back you go.</li>
+      <li><b>The height model shows today's land</b>: ditches, road banks, fill and dredged channels that did not exist then.</li>
+      <li><b>Storm surge and season</b> moved the water ±0.5–1 m around the mean; the line drawn is a mean level.</li>
+      <li><b>The RH 2000 zero is not exactly local mean sea level</b> (it differs by a few decimetres); here today's sea surface in the
+        height model is used as the zero, which is the water level on the day of scanning.</li>
+      <li>The height model has no depths below today's sea, so today's sea is drawn flat.</li>
+    </ul>
+  </details>
+  <details>
+    <summary>Where the farm sites come from</summary>
+    <ul>
+      <li>The markers are the heritage register's sites (Riksantikvarieämbetet, Fornsök/Kulturmiljöregistret, CC0). Most farm sites were
+        registered in the 1987 inventory "enligt tidigare anteckningar" and cite <i>1643 års geometriska jordebok</i>: their positions
+        are the 1643 map's farmsteads carried over to the modern map, not excavated sites. Many were built over in 1987.</li>
+      <li>The register gives no farm names (hemman) for most of them, so the markers carry its numbers (e.g. Piteå socken 152:1). Matching
+        them to hemman such as 5 Liden or 9 Skaten needs the 1643 map itself (Lantmäteriet's <i>Historiska kartor</i>) or the books on
+        Svensbyn's farms.</li>
+      <li>The 1947 economic map (layer "Old map") names the farm clusters. Read against it, sites 151–154 lie at Liden and 155 at its
+        east end by the sawmill; 93 is Kråkkullen, 94 Ön, 95 Backen, 96 Heden, 92 Skvabbkullen, 179 Tolvmans, 149–150 Risnäset. The sites
+        along the top edge belong to Roknäs and Sjulnäs, the villages across Rokån. The 1947 names are given in each site's details.</li>
+      <li>The 1700 survey of Svensbyn (layer "Old map", placed to about ±100 m) numbers each farm's land. "Skathan" is written at the north
+        point of the Tolvmans–Edet peninsula, beside a plot of farms 39 and 13; the farmsteads just south of it (near site 173:1) are
+        41 and 42. The layer "farmsteads 1700" shows every farmstead with its number as read from the map (43 of the 46; 29, 44 and 45
+        appear only on fields): 1–2 Risnäset, 3–12 Liden and Lidträsket, 13–23 the core, 24–25 Backen, 26–28 Ön, 30–32 Kråkkullen,
+        33–34 Skvabbkullen, 35–37 Tolvmans, 38–39 and 43 east of it, 40–42 and 46 Edet.
+        Names come from the list of Svensbyn's farms on wiki.Ömans.se (Piteå socken): 1 Risnäs, 2 Lande, 3 Östan, 4 Kammaren, 5 Liden,
+        6 Sten, 7 Rön, 8 Träsket, 9 Skaten, 10 Berget … 45 Klumba. Up to 33 they fit the places on the maps (Risnäs and Lande on Risnäset,
+        Liden, Sten and Träsket by Lidträsket, Bäck/Bränna, Håll, Heden, Afvan by Öavan, Backen, Ön, Kullen on Kråkkullen, Viken); so
+        <b>9 Skaten</b> is the farmstead at the south end of Liden on the 1700 map, not at "Skathan" on Edet. From 34 on, farms were
+        split and renumbered after 1700 and the names are uncertain (a genealogy blog, minaslaktanor, has 35 Tolvmans/Gran, 36 Dahl,
+        37 Flink, 38 Snickar, 42 Ede/Kock, 44 Klumba). Zoom in to see the names. Its inner basin, "Stoor Granden", is drawn as sedge meadow; that ground lies 2.9–4.0 m up today, 0.1–1 m above the
+        model's sea for 1700, which fits the 8 mm/year rate.</li>
+      <li>Check against the model: every farm site is on dry land from 1300 onwards; in 1643 the nearest lay 40 m from the modelled shore
+        and half within about 240 m of it.</li>
+      <li>The Stone Age dwelling pits (in shingle, 50–114 m up) lay on the shore thousands of years ago; a constant uplift rate does not
+        reach that far back.</li>
+    </ul>
+  </details>
+</main>
+<footer>
+  Height data: Markhöjdmodell (dtm-cog), © Lantmäteriet, CC BY 4.0, resampled to <span id="resOut">?</span> m.
+  Coordinates SWEREF 99 TM (EPSG:3006), heights RH 2000.
+  Sites: Riksantikvarieämbetet, Fornsök/Kulturmiljöregistret, CC0.
+  Roads: © OpenStreetMap contributors, ODbL.
+  Old maps: Svensbyn 1700, Geometrisk afmätning (Lantmäteristyrelsens arkiv, LMS Å27-132:1, via arkivkopia.se and the Internet Archive),
+  placed with 7 control points (lakes, islands, a farmstead; about 85 m RMS, so expect offsets of ~100 m);
+  Ekonomiska kartan 1947, sheet 24 L Luleå 1a Svensbyn (Lantmäteriet, Historiska kartor, J133-24L1a47), placed from its RT 90 sheet corners.
+  Hex grid: pointy-top, odd rows shifted right (odd-r), counted from the map's north-west corner.
+</footer>
+<script>
+"use strict";
+const PRESETS = [1000, 1300, 1500, 1643, 1700, 1800, 1900, 2026];
+const NOW = 2026;
+const SEA_MAX = 0.25;          // a cell at or below this (m, RH 2000) and connected to the edge is today's sea
+// Your own places, in SWEREF 99 TM (shown as "my places"). Add Nyskaten, hemman 5 Liden, 9 Skaten and Svensbyliden when their spots are known:
+//   { name: "Nyskaten", e: 790000, n: 7257000, note: "split from 9 Skaten?" },
+const MY_PLACES = [];
+// Old maps, georeferenced into SWEREF 99 TM (bbox = the image's extent; the image is transparent outside the sheet).
+const OLD_MAPS = [
+  { id: "ek1947", title: "Ekonomiska kartan 1947", src: "ek1947.webp", bbox: [787238, 7256162, 792302, 7261226] },
+  { id: "lms1700", title: "Svensbyn 1700 (approx. ±100 m)", src: "lms1700.webp", bbox: [787000, 7254700, 793000, 7261500] },
+];
+// What the 1947 economic map shows at each farm site of the register (read by eye from the georeferenced sheet).
+const NAMES_1947 = {
+  "Piteå socken 151:1": "Liden", "Piteå socken 152:1": "Liden (south, by the sawmill “E såg”)", "Piteå socken 153:1": "Liden",
+  "Piteå socken 154:1": "Liden (north-west)", "Piteå socken 155:1": "east end of Liden, by the sawmill at Lidträsket's outlet",
+  "Piteå socken 155:2": "east end of Liden, by the sawmill at Lidträsket's outlet", "Piteå socken 156:1": "east bank of Svensbyån, north of the sawmill",
+  "Piteå socken 93:1": "Kråkkullen", "Piteå socken 94:1": "Ön", "Piteå socken 95:1": "Backen", "Piteå socken 96:1": "Heden",
+  "Piteå socken 97:1": "south of Heden, by the road", "Piteå socken 92:1": "Skvabbkullen", "Piteå socken 179:1": "Tolvmans",
+  "Piteå socken 180:1": "the hamlet east of Tolvmans", "Piteå socken 180:2": "the hamlet east of Tolvmans", "Piteå socken 173:1": "north of Edet",
+  "Piteå socken 149:1": "Risnäset", "Piteå socken 150:1": "Risnäset",
+  "Piteå socken 83:1": "Roknäs (west end)", "Piteå socken 82:1": "Roknäs", "Piteå socken 81:1": "Roknäs", "Piteå socken 80:1": "Roknäs",
+  "Piteå socken 79:1": "Roknäs", "Piteå socken 78:1": "Roknäs", "Piteå socken 77:1": "Roknäs", "Piteå socken 76:1": "Roknäs (east)",
+  "Piteå socken 89:1": "Sjulnäs", "Piteå socken 147:1": "Sjulnäs", "Piteå socken 88:1": "Sjulnäs (east)", "Piteå socken 87:1": "Ryggskatan, Sjulnäs",
+  "Piteå socken 86:1": "Sjulnäs (east)",
+};
+const view = { s: 1, tx: 0, ty: 0 };
+let viewPending = false, dragged = false;
+const CAT = { farm: ["#8c2d19", "Farm site"], work: ["#6b4fa0", ""], stone: ["#555", ""], own: ["#e8a33a", "My place"], f1700: ["#2b6a3a", "Farmstead 1700"] };
+let sites = [], selected = null, roads = [];
+
+const $ = id => document.getElementById(id);
+let W, H, meta, h, sea, seaSurface, noSea, shoreToday, base, flood, queue, img, ctx;
+let pending = false;
+
+function hexRgb(s) { const v = parseInt(s.slice(1), 16); return [v >> 16, (v >> 8) & 255, v & 255]; }
+const TINT = [[0, "#cfdcaa"], [10, "#b4cc8e"], [30, "#98b874"], [60, "#8aa866"], [100, "#b0a678"], [160, "#d8ccae"]].map(([z, c]) => [z, hexRgb(c)]);
+function tint(z) {
+  if (z <= TINT[0][0]) return TINT[0][1];
+  for (let i = 1; i < TINT.length; i++) {
+    if (z <= TINT[i][0]) {
+      const [z0, a] = TINT[i - 1], [z1, b] = TINT[i], t = (z - z0) / (z1 - z0);
+      return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+    }
+  }
+  return TINT[TINT.length - 1][1];
+}
+
+async function load() {
+  const inline = document.getElementById("dem-data");   // standalone build: data embedded in the page
+  let j;
+  if (inline) j = JSON.parse(inline.textContent);
+  else {
+    const r = await fetch("dem.json");
+    if (!r.ok) throw new Error("could not load dem.json (" + r.status + ")");
+    j = await r.json();
+  }
+  meta = j.meta; W = meta.width; H = meta.height;
+  const bin = atob(j.b64), n = W * H;
+  if (bin.length !== 2 * n) throw new Error("dem.json: expected " + 2 * n + " bytes, got " + bin.length);
+  h = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8);   // little-endian uint16
+    h[i] = v === meta.nodata ? NaN : (v + meta.offset) / 100;
+  }
+}
+
+// Today's sea: cells <= SEA_MAX connected (4-neighbour) to the map edge.
+function findSea() {
+  const n = W * H;
+  sea = new Uint8Array(n); queue = new Int32Array(n);
+  let qn = 0;
+  const seed = i => { if (!sea[i] && h[i] <= SEA_MAX) { sea[i] = 1; queue[qn++] = i; } };
+  for (let x = 0; x < W; x++) { seed(x); seed((H - 1) * W + x); }
+  for (let y = 0; y < H; y++) { seed(y * W); seed(y * W + W - 1); }
+  for (let q = 0; q < qn; q++) {
+    const i = queue[q], x = i % W;
+    if (x > 0) seed(i - 1);
+    if (x < W - 1) seed(i + 1);
+    if (i >= W) seed(i - W);
+    if (i < n - W) seed(i + W);
+  }
+  noSea = qn === 0;
+  if (noSea) { seaSurface = 0; }
+  else {   // median height of today's sea cells, on a 1 cm histogram
+    const hist = new Map();
+    for (let q = 0; q < qn; q++) { const c = Math.round(h[queue[q]] * 100); hist.set(c, (hist.get(c) || 0) + 1); }
+    let acc = 0; const half = qn / 2;
+    for (const c of [...hist.keys()].sort((a, b) => a - b)) { acc += hist.get(c); if (acc >= half) { seaSurface = c / 100; break; } }
+  }
+  shoreToday = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (sea[i]) continue;
+    const x = i % W;
+    if ((x > 0 && sea[i - 1]) || (x < W - 1 && sea[i + 1]) || (i >= W && sea[i - W]) || (i < n - W && sea[i + W])) shoreToday[i] = 1;
+  }
+}
+
+// Shaded relief with a height tint, computed once.
+function buildBase() {
+  const n = W * H, rx = meta.res[0], ry = meta.res[1], Z = 2.0;
+  base = new Uint8ClampedArray(n * 4);
+  const az = 315 * Math.PI / 180, alt = 45 * Math.PI / 180;
+  const Lx = Math.cos(alt) * Math.sin(az), Ly = Math.cos(alt) * Math.cos(az), Lz = Math.sin(alt);
+  const at = (x, y, d) => { const v = h[y * W + x]; return Number.isFinite(v) ? v : d; };
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const i = y * W + x, z = h[i], o = 4 * i;
+      if (!Number.isFinite(z)) { base[o] = base[o + 1] = base[o + 2] = 200; base[o + 3] = 255; continue; }
+      const e = at(Math.min(W - 1, x + 1), y, z), w = at(Math.max(0, x - 1), y, z);
+      const s = at(x, Math.min(H - 1, y + 1), z), nn = at(x, Math.max(0, y - 1), z);
+      const dzdx = Z * (e - w) / (2 * rx), dzdy = Z * (nn - s) / (2 * ry);   // y = north
+      const len = Math.hypot(dzdx, dzdy, 1);
+      const shade = Math.max(0, (-dzdx * Lx - dzdy * Ly + Lz) / len);
+      const k = 0.35 + 0.85 * shade;
+      const c = tint(z);
+      base[o] = c[0] * k; base[o + 1] = c[1] * k; base[o + 2] = c[2] * k; base[o + 3] = 255;
+    }
+  }
+}
+
+function state() {
+  const year = +$("year").value;
+  let rate = parseFloat($("rate").value);
+  if (!Number.isFinite(rate) || rate < 0) rate = 0;
+  const rise = rate / 1000 * (NOW - year);
+  return { year, rate, rise, level: seaSurface + rise };
+}
+
+function draw() {
+  pending = false;
+  const { year, rate, rise, level } = state();
+  const n = W * H;
+  // Flood outward from today's sea (or from the edge if the box holds no sea) to cells at or below the level.
+  flood.fill(0);
+  let qn = 0;
+  const push = i => { if (!flood[i] && h[i] <= level) { flood[i] = 1; queue[qn++] = i; } };
+  if (!noSea) { for (let i = 0; i < n; i++) if (sea[i]) { flood[i] = 1; queue[qn++] = i; } }
+  else {
+    for (let x = 0; x < W; x++) { push(x); push((H - 1) * W + x); }
+    for (let y = 0; y < H; y++) { push(y * W); push(y * W + W - 1); }
+  }
+  for (let q = 0; q < qn; q++) {
+    const i = queue[q], x = i % W;
+    if (x > 0) push(i - 1);
+    if (x < W - 1) push(i + 1);
+    if (i >= W) push(i - W);
+    if (i < n - W) push(i + W);
+  }
+  const px = img.data, showToday = $("showToday").checked;
+  let flooded = 0;
+  for (let i = 0; i < n; i++) {
+    const o = 4 * i;
+    if (sea[i]) { px[o] = 58; px[o + 1] = 120; px[o + 2] = 168; }
+    else if (flood[i]) {
+      flooded++;
+      const t = Math.min(1, (level - h[i]) / 4), lum = 0.8 + 0.2 * (base[o + 1] / 230);   // faint relief under the water
+      px[o] = (150 - 80 * t) * lum; px[o + 1] = (204 - 70 * t) * lum; px[o + 2] = (228 - 40 * t) * lum;
+    } else {
+      px[o] = base[o]; px[o + 1] = base[o + 1]; px[o + 2] = base[o + 2];
+      const x = i % W;   // the chosen year's shoreline: land next to water
+      if ((x > 0 && flood[i - 1]) || (x < W - 1 && flood[i + 1]) || (i >= W && flood[i - W]) || (i < n - W && flood[i + W])) {
+        px[o] *= 0.45; px[o + 1] *= 0.5; px[o + 2] *= 0.6;
+      }
+    }
+    if (showToday && shoreToday[i]) { px[o] = 215; px[o + 1] = 38; px[o + 2] = 30; }
+    px[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+
+  $("yearOut").textContent = year;
+  const km2 = flooded * meta.res[0] * meta.res[1] / 1e6;
+  $("levelOut").innerHTML = year === NOW
+    ? "Sea at today's level."
+    : `Sea <b>+${rise.toFixed(2)} m</b> above today's (${rate.toFixed(1)} mm/year × ${NOW - year} years); ${km2.toFixed(2)} km² of today's land under water.`;
+  for (const b of $("presets").children) b.classList.toggle("on", +b.dataset.y === year);
+  history.replaceState(null, "", `#year=${year}&rate=${rate}`);
+  markWet();
+}
+const redraw = () => { if (!pending) { pending = true; requestAnimationFrame(draw); } };
+
+function cellAt(ev) {
+  const r = $("map").getBoundingClientRect();
+  const x = Math.floor((ev.clientX - r.left) / r.width * W), y = Math.floor((ev.clientY - r.top) / r.height * H);
+  return x >= 0 && y >= 0 && x < W && y < H ? [x, y] : null;
+}
+function readout(ev) {
+  const c = cellAt(ev); if (!c) return;
+  const [x, y] = c, i = y * W + x, z = h[i];
+  const E = meta.bbox[0] + (x + 0.5) * meta.res[0], N = meta.bbox[3] - (y + 0.5) * meta.res[1];
+  const where = `E ${Math.round(E).toLocaleString("sv-SE")}, N ${Math.round(N).toLocaleString("sv-SE")}`;
+  if (!Number.isFinite(z)) { $("readout").textContent = where + ": no data"; return; }
+  const { year, rate, level } = state();
+  let what;
+  if (sea[i]) what = "sea today";
+  else if (flood[i]) what = `under water in ${year}, ${(level - z).toFixed(1)} m deep`;
+  else what = `dry land in ${year}`;
+  if (!sea[i] && z - seaSurface < 0.1) what += "; at today's sea level";
+  else if (!sea[i] && rate > 0) {
+    const y0 = NOW - (z - seaSurface) / (rate / 1000);
+    what += `; rose above the sea around ${y0 < 0 ? "long before year 0" : Math.round(y0)} at this rate (if open to the sea)`;
+  }
+  const hx = $("showHex").checked ? hexAt(E, N) : null;
+  $("readout").textContent = `${where}${hx ? ` (hex col ${hx[0]}, row ${hx[1]})` : ""}: ${z.toFixed(2)} m above RH 2000 zero; ${what}.`;
+}
+
+function layout() {
+  const cw = $("map").getBoundingClientRect().width, mPerPx = (meta.bbox[2] - meta.bbox[0]) / cw;
+  const target = mPerPx * cw * 0.25;
+  const nice = [100, 200, 250, 500, 1000, 2000, 5000].reduce((a, b) => Math.abs(b - target) < Math.abs(a - target) ? b : a);
+  $("scale").innerHTML = `${nice >= 1000 ? nice / 1000 + " km" : nice + " m"}<i style="width:${nice / mPerPx}px"></i>`;
+  drawOverlay();
+}
+
+// Hex grid: pointy-top, `size` m across the flats, odd-r offset rows from the north-west corner (row 0 at the top).
+function hexSize() { const v = parseFloat($("hexSize").value); return Number.isFinite(v) && v >= 20 ? v : 150; }
+function hexAt(E, N) {
+  const w = hexSize(), R = w / Math.sqrt(3);
+  const px = E - (meta.bbox[0] + w / 2), py = (meta.bbox[3] - R) - N;
+  const q = (Math.sqrt(3) / 3 * px - py / 3) / R, r = (2 / 3 * py) / R;
+  let rx = Math.round(q), rz = Math.round(r), ry = Math.round(-q - r);
+  const dx = Math.abs(rx - q), dz = Math.abs(rz - r), dy = Math.abs(ry + q + r);
+  if (dx > dy && dx > dz) rx = -ry - rz; else if (dz >= dy) rz = -rx - ry;
+  return [rx + (rz - (rz & 1)) / 2, rz];
+}
+
+// Roads and hex grid on a canvas over the map, at screen resolution; redrawn on resize and toggles, not per year.
+const ROAD_STYLE = {
+  path: [[1.0, "rgba(60,40,20,.7)", [2, 3]]],
+  track: [[1.4, "#8a6a3a", [5, 3]]],
+  service: [[2.2, "rgba(90,90,90,.55)"], [1.2, "#fff"]],
+  minor: [[3.2, "rgba(70,70,70,.7)"], [2.0, "#fff"]],
+  major: [[4.6, "rgba(90,50,0,.8)"], [3.2, "#f2b84b"]],
+};
+function drawOverlay() {
+  const cv = $("overlay"), wrap = $("mapwrap"), dpr = window.devicePixelRatio || 1;
+  const cw = wrap.clientWidth, ch = wrap.clientHeight;
+  cv.style.width = cw + "px"; cv.style.height = ch + "px";
+  cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
+  const g = cv.getContext("2d");
+  g.clearRect(0, 0, cv.width, cv.height);
+  // screen position of the (zoomed) map inside the wrap, in device pixels per metre
+  const [x0, y0, x1, y1] = meta.bbox, mr = $("map").getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+  const ox = (mr.left - wr.left - wrap.clientLeft) * dpr, oy = (mr.top - wr.top - wrap.clientTop) * dpr;
+  const sx = mr.width * dpr / (x1 - x0), sy = mr.height * dpr / (y1 - y0);
+  const X = e => ox + (e - x0) * sx, Y = n => oy + (y1 - n) * sy;
+  const visE0 = x0 + (0 - ox) / sx, visE1 = x0 + (cv.width - ox) / sx, visN1 = y1 - (0 - oy) / sy, visN0 = y1 - (cv.height - oy) / sy;
+  g.lineJoin = g.lineCap = "round";
+  if ($("showRoads").checked) {
+    for (const cls of ["path", "track", "service", "minor", "major"]) {
+      for (const [lw, col, dash] of ROAD_STYLE[cls]) {
+        g.lineWidth = lw * dpr; g.strokeStyle = col; g.setLineDash(dash ? dash.map(d => d * dpr) : []);
+        g.beginPath();
+        for (const r of roads) {
+          if (r.c !== cls) continue;
+          const p = r.p;
+          g.moveTo(X(p[0]), Y(p[1]));
+          for (let k = 2; k < p.length; k += 2) g.lineTo(X(p[k]), Y(p[k + 1]));
+        }
+        g.stroke();
+      }
+    }
+    g.setLineDash([]);
+  }
+  if ($("showHex").checked) {
+    const w = hexSize(), R = w / Math.sqrt(3);
+    // only the rows and columns on screen
+    const r0 = Math.max(0, Math.floor((y1 - R - visN1) / (1.5 * R)) - 1), r1 = Math.min(Math.ceil((y1 - y0) / (1.5 * R)) + 1, Math.ceil((y1 - R - visN0) / (1.5 * R)) + 1);
+    const c0 = Math.max(-1, Math.floor((visE0 - x0) / w) - 1), c1 = Math.min(Math.ceil((x1 - x0) / w) + 1, Math.ceil((visE1 - x0) / w) + 1);
+    const ang = [30, 90, 150, 210, 270, 330].map(a => [Math.cos(a * Math.PI / 180) * R, Math.sin(a * Math.PI / 180) * R]);
+    g.lineWidth = Math.max(0.6, 0.8 * dpr); g.strokeStyle = "rgba(128,128,128,.55)";
+    g.beginPath();
+    for (let row = r0; row <= r1; row++) {
+      for (let col = c0; col <= c1; col++) {
+        const cx = x0 + w / 2 + col * w + (row & 1 ? w / 2 : 0), cy = y1 - R - row * 1.5 * R;
+        g.moveTo(X(cx + ang[0][0]), Y(cy + ang[0][1]));
+        for (let k = 1; k < 6; k++) g.lineTo(X(cx + ang[k][0]), Y(cy + ang[k][1]));
+        g.closePath();
+      }
+    }
+    g.stroke();
+  }
+}
+
+// Markers: heritage sites from sites.json plus MY_PLACES. Built once; draw() marks those under water.
+const cellOf = s => {
+  const x = Math.floor((s.e - meta.bbox[0]) / meta.res[0]), y = Math.floor((meta.bbox[3] - s.n) / meta.res[1]);
+  return x >= 0 && y >= 0 && x < W && y < H ? y * W + x : -1;
+};
+function buildMarkers() {
+  const wrap = $("stage");
+  for (const s of sites) {
+    s.cell = cellOf(s);
+    if (s.cell < 0) continue;
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "marker " + s.cat;
+    el.style.setProperty("--c", CAT[s.cat][0]);
+    el.style.left = (s.e - meta.bbox[0]) / (meta.bbox[2] - meta.bbox[0]) * 100 + "%";
+    el.style.top = (meta.bbox[3] - s.n) / (meta.bbox[3] - meta.bbox[1]) * 100 + "%";
+    el.title = s.name || s.raa || s.type;
+    el.setAttribute("aria-label", el.title);
+    el.innerHTML = "<i></i>";
+    if (s.cat === "f1700") el.firstChild.textContent = s.nr;
+    if (s.cat === "own" || s.name) { const sp = document.createElement("span"); sp.textContent = s.name || ""; el.appendChild(sp); }
+    el.onclick = ev => { ev.stopPropagation(); if (!dragged) select(s); };
+    s.el = el;
+    wrap.appendChild(el);
+  }
+  layers();
+}
+function layers() {
+  const on = new Set([...document.querySelectorAll(".layer")].filter(c => c.checked).map(c => c.value));
+  for (const s of sites) if (s.el) s.el.hidden = !on.has(s.cat);
+  if (selected && selected.el && selected.el.hidden) select(null);
+}
+function markWet() {
+  for (const s of sites) if (s.el) s.el.classList.toggle("wet", !!(flood[s.cell] || sea[s.cell]));
+  if (selected) select(selected);
+}
+// Farmsteads of the 1700 map within 150 m of a register site (the 1700 map is placed to about ±100 m).
+function near1700(s) {
+  const near = sites.filter(t => t.cat === "f1700").map(t => [Math.hypot(t.e - s.e, t.n - s.n), t]).filter(([d]) => d <= 150).sort((a, b) => a[0] - b[0]);
+  if (!near.length) return "";
+  return `<p>Nearest farmsteads on the 1700 map: ${near.map(([d, t]) => `<b>nr ${t.nr}</b>${t.name ? " " + esc(t.name) : ""} (${Math.round(d)} m)`).join(", ")}</p>`;
+}
+function esc(t) { const d = document.createElement("div"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
+function select(s) {
+  if (selected && selected.el) selected.el.classList.remove("sel");
+  selected = s;
+  const box = $("info");
+  if (!s) { box.hidden = true; return; }
+  if (s.el) s.el.classList.add("sel");
+  const { year, rate, level } = state();
+  const z = Number.isFinite(s.z) ? s.z : h[s.cell];
+  const wet = flood[s.cell] || sea[s.cell];
+  const rose = rate > 0 ? Math.round(NOW - (z - seaSurface) / (rate / 1000)) : null;
+  const title = [s.name, s.cat === "own" ? null : s.type].filter(Boolean).join(" · ") || CAT[s.cat][1];
+  const refs = [s.map && "Map: " + s.map, s.text && "Source: " + s.text].filter(Boolean).map(esc).join("<br>");
+  box.innerHTML =
+    `<h3>${esc(title)}</h3>` +
+    `<p class="meta">${esc([s.raa, s.id, s.status].filter(Boolean).join(" · "))}</p>` +
+    `<p>${z.toFixed(1)} m above RH 2000 zero. In ${year}: <b>${wet ? `under water, ${(level - z).toFixed(1)} m deep` : "dry land"}</b>` +
+    (z - seaSurface < 0.1 ? "; at today's sea level." : rose !== null ? `; rose above the sea around ${rose < 0 ? "long before year 0" : rose} at ${rate.toFixed(1)} mm/year.` : ".") + `</p>` +
+    (NAMES_1947[s.raa] ? `<p>On the 1947 economic map: <b>${esc(NAMES_1947[s.raa])}</b></p>` : "") +
+    (s.cat === "farm" ? near1700(s) : "") +
+    (s.note ? `<p>${esc(s.note)}</p>` : "") +
+    (s.desc ? `<p class="desc">${esc(s.desc)}</p>` : "") +
+    (refs ? `<p class="meta">${refs}</p>` : "") +
+    (s.url ? `<p class="meta"><a href="${esc(s.url)}" target="_blank" rel="noopener">Open in Fornsök (RAÄ)</a></p>` : "");
+  box.hidden = false;
+}
+
+// Zoom and pan: the stage (relief, old map, markers) is transformed; markers keep their size via --inv.
+function setView(s, tx, ty) {
+  const wrap = $("mapwrap"), cw = wrap.clientWidth, ch = wrap.clientHeight;
+  s = Math.min(8, Math.max(1, s));
+  view.s = s;
+  view.tx = Math.min(0, Math.max(cw - cw * s, tx));
+  view.ty = Math.min(0, Math.max(ch - ch * s, ty));
+  const st = $("stage");
+  st.style.transform = `translate(${view.tx}px, ${view.ty}px) scale(${s})`;
+  st.style.setProperty("--inv", 1 / s);
+  st.classList.toggle("zoomed", s >= 2.5);
+  if (!viewPending) { viewPending = true; requestAnimationFrame(() => { viewPending = false; layout(); }); }
+}
+function zoomAt(f, cx, cy) {   // cx, cy: point in wrap (CSS px) that stays put
+  const s = Math.min(8, Math.max(1, view.s * f)), k = s / view.s;
+  setView(s, cx - (cx - view.tx) * k, cy - (cy - view.ty) * k);
+}
+function initView() {
+  const wrap = $("mapwrap"), local = ev => { const r = wrap.getBoundingClientRect(); return [ev.clientX - r.left - wrap.clientLeft, ev.clientY - r.top - wrap.clientTop]; };
+  wrap.addEventListener("wheel", ev => {
+    ev.preventDefault();
+    const [x, y] = local(ev);
+    zoomAt(Math.exp(-ev.deltaY * (ev.deltaMode === 1 ? 0.05 : 0.0018)), x, y);
+  }, { passive: false });
+  const ptrs = new Map();
+  let g = null;
+  const start = () => {
+    const pts = [...ptrs.values()];
+    if (pts.length === 1) g = { x: pts[0][0], y: pts[0][1], tx: view.tx, ty: view.ty };
+    else if (pts.length >= 2) {
+      const [a, b] = pts, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      g = { pinch: true, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, cx: (mid[0] - view.tx) / view.s, cy: (mid[1] - view.ty) / view.s, s: view.s };
+      dragged = true;
+    } else g = null;
+  };
+  wrap.addEventListener("pointerdown", ev => {
+    if (ev.target.closest(".zoom")) return;
+    if (ptrs.size === 0) dragged = false;
+    ptrs.set(ev.pointerId, local(ev));
+    start();
+  });
+  wrap.addEventListener("pointermove", ev => {
+    if (!ptrs.has(ev.pointerId) || !g) return;
+    ptrs.set(ev.pointerId, local(ev));
+    const pts = [...ptrs.values()];
+    if (g.pinch && pts.length >= 2) {
+      const [a, b] = pts, mid = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      const s = Math.min(8, Math.max(1, g.s * Math.hypot(a[0] - b[0], a[1] - b[1]) / g.d));
+      setView(s, mid[0] - g.cx * s, mid[1] - g.cy * s);
+    } else if (!g.pinch) {
+      const dx = pts[0][0] - g.x, dy = pts[0][1] - g.y;
+      if (!dragged && Math.hypot(dx, dy) > 5) { dragged = true; try { wrap.setPointerCapture(ev.pointerId); } catch (e) { /* ignore */ } }
+      if (dragged) setView(view.s, g.tx + dx, g.ty + dy);
+    }
+  });
+  const end = ev => { ptrs.delete(ev.pointerId); start(); };
+  wrap.addEventListener("pointerup", end);
+  wrap.addEventListener("pointercancel", end);
+  const mid = () => [$("mapwrap").clientWidth / 2, $("mapwrap").clientHeight / 2];
+  $("zoomIn").onclick = () => zoomAt(2, ...mid());
+  $("zoomOut").onclick = () => zoomAt(0.5, ...mid());
+  $("zoomReset").onclick = () => setView(1, 0, 0);
+}
+
+function initOldMaps() {
+  const inline = document.getElementById("images-data"), files = inline ? JSON.parse(inline.textContent) : {};
+  const sel = $("oldMap"), img = $("oldmap");
+  for (const m of OLD_MAPS) { const o = document.createElement("option"); o.value = m.id; o.textContent = m.title; sel.appendChild(o); }
+  const show = () => {
+    const m = OLD_MAPS.find(m => m.id === sel.value);
+    img.hidden = !m;
+    if (!m) return;
+    const src = files[m.src] || m.src;
+    if (img.getAttribute("src") !== src) img.src = src;
+    const [x0, y0, x1, y1] = meta.bbox, X = x1 - x0, Y = y1 - y0;
+    img.style.left = (m.bbox[0] - x0) / X * 100 + "%";
+    img.style.top = (y1 - m.bbox[3]) / Y * 100 + "%";
+    img.style.width = (m.bbox[2] - m.bbox[0]) / X * 100 + "%";
+    img.style.height = (m.bbox[3] - m.bbox[1]) / Y * 100 + "%";
+    img.style.opacity = $("oldOpacity").value;
+  };
+  sel.value = OLD_MAPS.length ? OLD_MAPS[0].id : "";
+  sel.addEventListener("change", show);
+  $("oldOpacity").addEventListener("input", show);
+  show();
+}
+
+async function main() {
+  try { await load(); }
+  catch (e) { $("readout").innerHTML = `<span class="err">${e.message}</span> (the page must be served next to dem.json, not opened as a file)`; return; }
+  findSea(); buildBase();
+  flood = new Uint8Array(W * H);
+  const cv = $("map"); cv.width = W; cv.height = H;
+  ctx = cv.getContext("2d"); img = ctx.createImageData(W, H);
+  $("surfOut").textContent = (seaSurface >= 0 ? "+" : "") + seaSurface.toFixed(2);
+  $("resOut").textContent = meta.res[0].toFixed(1);
+  if (noSea) $("readout").textContent = "This map has no sea today; the flood starts from the map's edge.";
+
+  const p = new URLSearchParams(location.hash.slice(1));
+  if (p.has("year")) $("year").value = Math.min(NOW, Math.max(1000, +p.get("year") || 1643));
+  if (p.has("rate") && Number.isFinite(+p.get("rate"))) $("rate").value = +p.get("rate");
+  for (const y of PRESETS) {
+    const b = document.createElement("button"); b.textContent = y; b.dataset.y = y;
+    b.onclick = () => { $("year").value = y; redraw(); };
+    $("presets").appendChild(b);
+  }
+  $("year").addEventListener("input", redraw);
+  $("rate").addEventListener("input", redraw);
+  $("showToday").addEventListener("change", redraw);
+  for (const c of document.querySelectorAll(".layer")) c.addEventListener("change", layers);
+  cv.addEventListener("pointermove", ev => { if (ev.pointerType === "mouse" && !ev.buttons) readout(ev); });
+  cv.addEventListener("click", ev => { if (!dragged) { readout(ev); select(null); } });
+  addEventListener("resize", () => setView(view.s, view.tx, view.ty));
+  initView();
+  initOldMaps();
+  $("showHex").addEventListener("change", drawOverlay);
+  $("hexSize").addEventListener("input", drawOverlay);
+  $("showRoads").addEventListener("change", drawOverlay);
+  try {
+    const inline = document.getElementById("roads-data");
+    if (inline) roads = JSON.parse(inline.textContent).roads || [];
+    else { const r = await fetch("roads.json"); if (r.ok) roads = (await r.json()).roads || []; }
+  } catch (e) { /* the map works without the roads */ }
+  try {
+    const inline = document.getElementById("sites-data");
+    if (inline) sites = JSON.parse(inline.textContent).sites || [];
+    else { const r = await fetch("sites.json"); if (r.ok) sites = (await r.json()).sites || []; }
+  } catch (e) { /* the map works without the sites */ }
+  try {
+    const inline = document.getElementById("farms1700-data");
+    const f = inline ? JSON.parse(inline.textContent) : await (await fetch("farms1700.json")).json();
+    for (const x of f.farms || []) sites.push({ ...x, cat: "f1700", type: `Farmstead nr ${x.nr} on the 1700 map`, desc: x.place + (x.note ? ". " + x.note : ""),
+      text: "Svensbyn 1700, LMS Å27-132:1 (placed to about ±100 m)" });
+  } catch (e) { /* the map works without them */ }
+  sites = sites.concat(MY_PLACES.map(p => ({ ...p, cat: "own" })));
+  buildMarkers();
+  draw(); layout();
+}
+main();
+</script>
+</body>
+</html>
