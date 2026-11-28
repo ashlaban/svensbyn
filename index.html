@@ -156,7 +156,8 @@
       <li>The 1947 economic map (layer "Old map") names the farm clusters. Read against it, sites 151–154 lie at Liden and 155 at its
         east end by the sawmill; 93 is Kråkkullen, 94 Ön, 95 Backen, 96 Heden, 92 Skvabbkullen, 179 Tolvmans, 149–150 Risnäset. The sites
         along the top edge belong to Roknäs and Sjulnäs, the villages across Rokån. The 1947 names are given in each site's details.</li>
-      <li>The 1700 survey of Svensbyn (layer "Old map", placed to about ±100 m) numbers each farm's land. "Skathan" is written at the north
+      <li>The 1700 survey of Svensbyn (layer "Old map") numbers each farm's land. The sheet is warped to undo the surveyor's local
+        distortion (control points: islands, lakes and farmsteads; typical error 55–75 m in the village, more in the outfields). "Skathan" is written at the north
         point of the Tolvmans–Edet peninsula, beside a plot of farms 39 and 13; the farmsteads just south of it (near site 173:1) are
         41 and 42. The layer "farmsteads 1700" shows every farmstead with its number as read from the map (43 of the 46; 29, 44 and 45
         appear only on fields): 1–2 Risnäset, 3–12 Liden and Lidträsket, 13–23 the core, 24–25 Backen, 26–28 Ön, 30–32 Kråkkullen,
@@ -181,7 +182,9 @@
   Sites: Riksantikvarieämbetet, Fornsök/Kulturmiljöregistret, CC0.
   Roads: © OpenStreetMap contributors, ODbL.
   Old maps: Svensbyn 1700, Geometrisk afmätning (Lantmäteristyrelsens arkiv, LMS Å27-132:1, via arkivkopia.se and the Internet Archive),
-  placed with 7 control points (lakes, islands, a farmstead; about 85 m RMS, so expect offsets of ~100 m);
+  warped to correct its local distortion: a smoothed thin-plate spline through 21 control points (islands, lakes, and farmsteads matched to
+  the heritage register), leave-one-out error 55 m median, 76 m RMS (a plain rotation and scale gives 74 m and 93 m); the corrections are
+  largest at the sheet's edges, and least certain in the north-east outfields, which have no control points;
   Ekonomiska kartan 1947, sheet 24 L Luleå 1a Svensbyn (Lantmäteriet, Historiska kartor, J133-24L1a47), placed from its RT 90 sheet corners.
   Hex grid: pointy-top, odd rows shifted right (odd-r), counted from the map's north-west corner.
 </footer>
@@ -196,7 +199,7 @@ const MY_PLACES = [];
 // Old maps, georeferenced into SWEREF 99 TM (bbox = the image's extent; the image is transparent outside the sheet).
 const OLD_MAPS = [
   { id: "ek1947", title: "Ekonomiska kartan 1947", src: "ek1947.webp", bbox: [787238, 7256162, 792302, 7261226] },
-  { id: "lms1700", title: "Svensbyn 1700 (approx. ±100 m)", src: "lms1700.webp", bbox: [787000, 7254700, 793000, 7261500] },
+  { id: "lms1700", title: "Svensbyn 1700 (corrected, ±55–75 m)", src: "lms1700.webp", bbox: [787000, 7254700, 793000, 7261500] },
 ];
 // What the 1947 economic map shows at each farm site of the register (read by eye from the georeferenced sheet).
 const NAMES_1947 = {
@@ -506,7 +509,7 @@ function markWet() {
   for (const s of sites) if (s.el) s.el.classList.toggle("wet", !!(flood[s.cell] || sea[s.cell]));
   if (selected) select(selected);
 }
-// Farmsteads of the 1700 map within 150 m of a register site (the 1700 map is placed to about ±100 m).
+// Farmsteads of the 1700 map within 150 m of a register site (the 1700 map is placed to about ±55–75 m).
 function near1700(s) {
   const near = sites.filter(t => t.cat === "f1700").map(t => [Math.hypot(t.e - s.e, t.n - s.n), t]).filter(([d]) => d <= 150).sort((a, b) => a[0] - b[0]);
   if (!near.length) return "";
@@ -671,7 +674,7 @@ async function main() {
     const inline = document.getElementById("farms1700-data");
     const f = inline ? JSON.parse(inline.textContent) : await (await fetch("farms1700.json")).json();
     for (const x of f.farms || []) sites.push({ ...x, cat: "f1700", type: `Farmstead nr ${x.nr} on the 1700 map`, desc: x.place + (x.note ? ". " + x.note : ""),
-      text: "Svensbyn 1700, LMS Å27-132:1 (placed to about ±100 m)" });
+      text: "Svensbyn 1700, LMS Å27-132:1 (placed to about ±55–75 m)" });
   } catch (e) { /* the map works without them */ }
   sites = sites.concat(MY_PLACES.map(p => ({ ...p, cat: "own" })));
   buildMarkers();

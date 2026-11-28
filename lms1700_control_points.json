@@ -1,0 +1,280 @@
+[
+ {
+  "name": "Killingholmen (island)",
+  "kind": "nature",
+  "px": [
+   4505,
+   1740
+  ],
+  "w": [
+   792500,
+   7259064
+  ]
+ },
+ {
+  "name": "Lit. Hollmen (islet)",
+  "kind": "nature",
+  "px": [
+   3740,
+   3890
+  ],
+  "w": [
+   790802,
+   7258379
+  ]
+ },
+ {
+  "name": "Lidträsket N end",
+  "kind": "nature",
+  "px": [
+   5400,
+   4570
+  ],
+  "w": [
+   791363,
+   7256889
+  ]
+ },
+ {
+  "name": "Lidträsket S end",
+  "kind": "nature",
+  "px": [
+   5810,
+   5100
+  ],
+  "w": [
+   791379,
+   7256541
+  ],
+  "excluded": "lake has shrunk since 1700 (drawn larger than today), so its outline cannot be matched"
+ },
+ {
+  "name": "Mjösjön W end",
+  "kind": "nature",
+  "px": [
+   2290,
+   7615
+  ],
+  "w": [
+   787907,
+   7256953
+  ]
+ },
+ {
+  "name": "Mjösjön narrows",
+  "kind": "nature",
+  "px": [
+   3160,
+   7540
+  ],
+  "w": [
+   788400,
+   7256623
+  ]
+ },
+ {
+  "name": "Mjösjön E end",
+  "kind": "nature",
+  "px": [
+   4790,
+   7180
+  ],
+  "w": [
+   789509,
+   7255691
+  ]
+ },
+ {
+  "name": "Hamptjärnen",
+  "kind": "nature",
+  "px": [
+   1745,
+   5565
+  ],
+  "w": [
+   788884,
+   7258550
+  ],
+  "excluded": "lake has shrunk since 1700 (drawn larger than today), so its outline cannot be matched"
+ },
+ {
+  "name": "Rocknäs Killingholmen (island)",
+  "kind": "nature",
+  "px": [
+   1050,
+   3530
+  ],
+  "w": [
+   789560,
+   7260058
+  ]
+ },
+ {
+  "name": "Bodsjön outlet",
+  "kind": "nature",
+  "px": [
+   6570,
+   7120
+  ],
+  "w": [
+   790382,
+   7254728
+  ]
+ },
+ {
+  "name": "Bodsjön W lobe",
+  "kind": "nature",
+  "px": [
+   5545,
+   7330
+  ],
+  "w": [
+   789682,
+   7255238
+  ]
+ },
+ {
+  "name": "1 Risnäs ~ 149/150",
+  "kind": "farm",
+  "px": [
+   4112,
+   2462
+  ],
+  "w": [
+   791856,
+   7258966
+  ]
+ },
+ {
+  "name": "3 Östan ~ 156:1",
+  "kind": "farm",
+  "px": [
+   5053,
+   4352
+  ],
+  "w": [
+   791243,
+   7257303
+  ]
+ },
+ {
+  "name": "4-6 Liden N ~ 155:1/2",
+  "kind": "farm",
+  "px": [
+   5300,
+   4596
+  ],
+  "w": [
+   791203,
+   7257025
+  ]
+ },
+ {
+  "name": "9-12 Liden S ~ 151-154",
+  "kind": "farm",
+  "px": [
+   5019,
+   5486
+  ],
+  "w": [
+   790554,
+   7256716
+  ]
+ },
+ {
+  "name": "14-17 Bäck/Håll ~ 97:1",
+  "kind": "farm",
+  "px": [
+   4127,
+   5600
+  ],
+  "w": [
+   789963,
+   7257076
+  ]
+ },
+ {
+  "name": "19-23 Heden ~ 96:1",
+  "kind": "farm",
+  "px": [
+   3644,
+   5446
+  ],
+  "w": [
+   789825,
+   7257499
+  ]
+ },
+ {
+  "name": "24-25 Backen ~ 95:1",
+  "kind": "farm",
+  "px": [
+   3727,
+   4831
+  ],
+  "w": [
+   790196,
+   7257810
+  ]
+ },
+ {
+  "name": "26-28 Ön ~ 94:1",
+  "kind": "farm",
+  "px": [
+   3177,
+   5032
+  ],
+  "w": [
+   789808,
+   7257960
+  ]
+ },
+ {
+  "name": "30-32 Kullen ~ 93:1",
+  "kind": "farm",
+  "px": [
+   2916,
+   4428
+  ],
+  "w": [
+   790007,
+   7258520
+  ]
+ },
+ {
+  "name": "35-37 Tolvmans ~ 179:1",
+  "kind": "farm",
+  "px": [
+   2086,
+   3482
+  ],
+  "w": [
+   790101,
+   7259551
+  ]
+ },
+ {
+  "name": "38/39/43 ~ 180:1/2",
+  "kind": "farm",
+  "px": [
+   2446,
+   3230
+  ],
+  "w": [
+   790448,
+   7259519
+  ]
+ },
+ {
+  "name": "41-42 Edet ~ 173:1",
+  "kind": "farm",
+  "px": [
+   2994,
+   2442
+  ],
+  "w": [
+   791171,
+   7259579
+  ]
+ }
+]
